@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indoor Heatmap Card demo (made-up data)</title>
+<style>
+  :root { --primary-color:#0277a8; --primary-text-color:#1c2329; --secondary-text-color:#5a6670; --divider-color:#d5dadd;
+          --card-background-color:#fff; --secondary-background-color:#eceff1; }
+  body { margin:0; padding:16px; background:#eef1f3; color:var(--primary-text-color); font-family:Roboto,system-ui,sans-serif; }
+  .only nav, .only #editor { display:none; }
+  main { max-width:1000px; margin:auto; display:grid; gap:16px; }
+  nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
+  #editor { background:#fff; border-radius:12px; padding:16px; }
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <a href="?">House, English</a><a href="?lang=fr">House, French</a>
+    <a href="?home=us">US home (°F, wall thermostats)</a><a href="?draft">Draft layout</a>
+  </nav>
+  <div id="card"></div>
+  <div id="editor"></div>
+</main>
+<script src="../dist/indoor-heatmap-card.js"></script>
+<script>
+  // Fake Home Assistant with made-up data. Options: ?lang=fr  ?home=us  ?draft  ?only (card alone)
+  customElements.define("ha-card", class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML =
+        "<style>:host { display:block; background:var(--card-background-color); border-radius:12px; }</style><slot></slot>";
+    }
+  });
+  const params = new URLSearchParams(location.search);
+  document.body.classList.toggle("only", params.has("only"));
+  const lang = params.get("lang") || "en";
+  const us = params.get("home") === "us";
+  const fr = lang === "fr";
+  const areas = {}, entities = {}, states = {}, rooms = [];
+  const floors = us
+    ? { down: { name: "Downstairs", level: 0 }, up: { name: "Upstairs", level: 1 } }
+    : { ground: { name: fr ? "Rez-de-chaussée" : "Ground floor", level: 0 }, first: { name: fr ? "Étage" : "First floor", level: 1 } };
+  const unit = us ? "°F" : "°C";
+  const room = (id, name, floor, x, y, w, h, zone) => {
+    areas[id] = { area_id: id, name, floor_id: floor };
+    rooms.push({ name, area: id, floor: floors[floor].name, x, y, w, h, ...(zone && { zone }) });
+  };
+  const sensor = (id, name, area_id, state, extra = {}) => {
+    entities[id] = { entity_id: id, area_id, ...extra };
+    states[id] = { state: String(state), attributes: { friendly_name: name, device_class: "temperature", unit_of_measurement: unit } };
+  };
+  const climate = (id, name, area_id, hvac_action, current_temperature) => {
+    entities[id] = { entity_id: id, area_id };
+    states[id] = { state: "heat", attributes: { friendly_name: name, hvac_action, current_temperature } };
+  };
+
+  let config;
+  if (us) {
+    room("living", "Living room", "down", 0, 0, 6, 5, "open"); room("kitchen", "Kitchen", "down", 6, 0, 4, 5, "open");
+    room("den", "Den", "down", 0, 5, 5, 3); room("master", "Master bedroom", "up", 0, 0, 6, 5); room("bath", "Bathroom", "up", 6, 0, 4, 5);
+    climate("climate.downstairs", "Downstairs thermostat", "living", "idle", 71);
+    climate("climate.upstairs", "Upstairs thermostat", "master", "cooling", 76);
+    config = { title: "Home temperatures", rooms, walls: true, auto_scale: true, thermostat_temperatures: true };
+  } else {
+    const n = (en, french) => (fr ? french : en);
+    room("living", n("Living room", "Salon"), "ground", 0, 0, 6, 4.5, "open"); room("kitchen", n("Kitchen", "Cuisine"), "ground", 6, 0, 4, 3, "open");
+    room("hall", n("Hall", "Entrée"), "ground", 6, 3, 4, 1.5, "open"); room("office", n("Office", "Bureau"), "ground", 0, 4.5, 4, 3);
+    room("garage", "Garage", "ground", 4, 4.5, 6, 3);
+    room("parents", n("Parents' room", "Chambre parents"), "first", 0, 0, 5, 4); room("child", n("Child's room", "Chambre enfant"), "first", 5, 0, 4, 4);
+    room("bath", n("Bathroom", "Salle de bain"), "first", 0, 4, 3, 2.5);
+    sensor("sensor.stove", n("Living room stove", "Salon poêle"), "living", 23.4);
+    sensor("sensor.window", n("Living room window", "Salon baie vitrée"), "living", 20.1);
+    sensor("sensor.kitchen", n("Kitchen", "Cuisine"), "kitchen", 21.6);
+    sensor("sensor.hall", n("Hall", "Entrée"), "hall", "unavailable");
+    sensor("sensor.office", n("Office", "Bureau"), "office", 18.9);
+    sensor("sensor.garage", "Garage", "garage", 14.8);
+    sensor("sensor.parents", n("Parents' room", "Chambre parents"), "parents", 18.2);
+    sensor("sensor.child", n("Child's room", "Chambre enfant"), "child", 19.7);
+    sensor("sensor.bath", n("Bathroom", "Salle de bain"), "bath", 24.1);
+    sensor("sensor.cpu", "Server CPU", "garage", 61, { entity_category: "diagnostic" });
+    climate("climate.living", n("Living room radiator", "Radiateur salon"), "living", "idle", 24);
+    climate("climate.office", n("Office radiator", "Radiateur bureau"), "office", "heating", 20);
+    entities["switch.boiler"] = { entity_id: "switch.boiler" };
+    states["switch.boiler"] = { state: "on", attributes: { friendly_name: n("Boiler", "Chaudière") } };
+    config = {
+      title: n("Home temperatures", "Températures de la maison"), rooms, walls: true, auto_scale: true,
+      boiler: { entity: "switch.boiler", x: 9, y: 6.6, floor: floors.ground.name },
+      positions: { "sensor.stove": [0.2, 0.7], "sensor.window": [0.75, 0.45], "climate.living": [0.5, 0.88], "climate.office": [0.8, 0.8] },
+    };
+  }
+
+  const hass = { states, entities, areas, floors, devices: {}, config: { unit_system: { temperature: unit } }, locale: { language: lang } };
+  if (params.has("draft")) config = customElements.get("indoor-heatmap-card").getStubConfig(hass);
+
+  const card = document.createElement("indoor-heatmap-card");
+  const editor = document.createElement("indoor-heatmap-card-editor");
+  card.hass = hass;
+  card.setConfig(config);
+  editor.hass = hass;
+  editor.setConfig(config);
+  editor.addEventListener("config-changed", (e) => {
+    window.lastConfig = e.detail.config;
+    card.setConfig(e.detail.config);
+    editor.setConfig(e.detail.config);
+  });
+  document.getElementById("card").append(card);
+  document.getElementById("editor").append(editor);
+</script>
+</body>
+</html>
