@@ -14,15 +14,19 @@ Une carte de tableau de bord Home Assistant qui montre les températures de la m
 
 Tout se passe dans votre navigateur, sans dépendance.
 
-## Installation avec HACS
+## Installation par le Marketplace (Home Assistant 2026.11 ou plus récent)
 
-[![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyrmont&repository=indoor-heatmap-card&category=plugin)
+[![Ouvrir ce dépôt dans le Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyrmont&repository=indoor-heatmap-card&category=plugin)
 
 Utilisez le bouton ci-dessus, ou :
 
-1. Dans HACS, ouvrez le menu ⋮ → **Dépôts personnalisés**.
-2. Collez `https://github.com/cyrmont/indoor-heatmap-card` et choisissez le type **Tableau de bord**.
-3. Installez **Indoor Heatmap Card**, puis rechargez votre navigateur.
+1. Dans **Paramètres → Marketplace**, choisissez l'ajout par lien (**Add from link** en anglais). Un compte GitHub doit être connecté.
+2. Collez `https://github.com/cyrmont/indoor-heatmap-card` et validez.
+3. Ouvrez **Indoor Heatmap Card**, installez-la, puis rechargez votre navigateur.
+
+## Installation avec HACS (Home Assistant 2026.10 ou plus ancien)
+
+Dans HACS, ouvrez le menu ⋮ → **Dépôts personnalisés**, collez la même adresse et choisissez le type **Tableau de bord**.
 
 ## Installation manuelle
 

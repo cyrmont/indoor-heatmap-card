@@ -16,15 +16,19 @@ It works entirely in your browser, with no dependency.
 
 ## Installation
 
-### HACS
+### Marketplace (Home Assistant 2026.11 or later)
 
-[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyrmont&repository=indoor-heatmap-card&category=plugin)
+[![Open this repository in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyrmont&repository=indoor-heatmap-card&category=plugin)
 
 Use the button above, or:
 
-1. In HACS, open the menu ⋮ → **Custom repositories**.
-2. Paste `https://github.com/cyrmont/indoor-heatmap-card` and choose the type **Dashboard**.
-3. Install **Indoor Heatmap Card**, then reload your browser.
+1. In **Settings → Marketplace**, select **Add from link** (this needs a connected GitHub account).
+2. Paste `https://github.com/cyrmont/indoor-heatmap-card` and select **Add**.
+3. Open **Indoor Heatmap Card**, install it, then reload your browser.
+
+### HACS (Home Assistant 2026.10 or earlier)
+
+In HACS, open the menu ⋮ → **Custom repositories**, paste the same address and choose the type **Dashboard**.
 
 ### Manual
 
